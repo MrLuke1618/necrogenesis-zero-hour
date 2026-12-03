@@ -54441,7 +54441,7 @@ var EN_PACK = {
     deployBtn: "DEPLOY {name} [{window}]",
     launchSector00Btn: "LAUNCH SECTOR 00 [PROVING GROUND]",
     deploymentFooter: "DEPLOYMENT:",
-    creditFooter: "@2026. Developed by MrLuke1618",
+    creditFooter: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618"),
     statFirepower: "Firearm Lethality & Handling",
     statVitalityVance: "Vitality & Kevlar Protection",
     statVitalityElena: "Vitality & Lab Coat Protection",
@@ -55376,7 +55376,7 @@ var VI_PACK = {
     deployBtn: "TRI\u1EC2N KHAI {name} [{window}]",
     launchSector00Btn: "V\xC0O KHU V\u1EF0C 00 [B\xC3I TH\u1EEC NGHI\u1EC6M]",
     deploymentFooter: "TRI\u1EC2N KHAI:",
-    creditFooter: "@2026. Developed by MrLuke1618",
+    creditFooter: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618"),
     statFirepower: "S\xE1t Th\u01B0\u01A1ng & Ki\u1EC3m So\xE1t S\xFAng",
     statVitalityVance: "Sinh L\u1EF1c & Gi\xE1p Kevlar",
     statVitalityElena: "Sinh L\u1EF1c & \xC1o Cho\xE0ng Sinh H\u1ECDc",
@@ -58631,7 +58631,7 @@ var ZH_PACK = mergeLocalePack(EN_PACK, ZH_EPILOGUE_PACK, {
     deployBtn: "\u90E8\u7F72 {name} [{window}]",
     launchSector00Btn: "\u8FDB\u516500\u533A [\u8BD5\u70BC\u9776\u573A]",
     deploymentFooter: "\u5F53\u524D\u90E8\u7F72\uFF1A",
-    creditFooter: "@2026. Developed by MrLuke1618",
+    creditFooter: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618"),
     statFirepower: "\u67AA\u68B0\u6740\u4F24\u529B\u4E0E\u64CD\u63A7",
     statVitalityVance: "\u751F\u547D\u503C\u4E0E\u51EF\u592B\u62C9\u9632\u62A4",
     statVitalityElena: "\u751F\u547D\u503C\u4E0E\u9632\u62A4\u5B9E\u9A8C\u670D",
@@ -59141,7 +59141,7 @@ var JA_PACK = mergeLocalePack(EN_PACK, JA_EPILOGUE_PACK, {
     deployBtn: "{name} \u3092\u6295\u5165 [{window}]",
     launchSector00Btn: "\u30BB\u30AF\u30BF\u30FC00\u3078 [\u8A13\u7DF4\u5834]",
     deploymentFooter: "\u51FA\u6483\u6E96\u5099\uFF1A",
-    creditFooter: "@2026. Developed by MrLuke1618",
+    creditFooter: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618"),
     statFirepower: "\u9283\u5668\u706B\u529B\u30FB\u64CD\u4F5C\u6027",
     statVitalityVance: "\u8010\u4E45\u529B\u30FB\u30B1\u30D6\u30E9\u30FC\u9632\u8B77",
     statVitalityElena: "\u8010\u4E45\u529B\u30FB\u9632\u8B77\u30E9\u30DC\u30B3\u30FC\u30C8",
@@ -59648,7 +59648,7 @@ var KO_PACK = mergeLocalePack(EN_PACK, KO_EPILOGUE_PACK, {
     deployBtn: "{name} \uD22C\uC785 [{window}]",
     launchSector00Btn: "00\uAD6C\uC5ED \uC9C4\uC785 [\uC2DC\uD5D8\uC7A5]",
     deploymentFooter: "\uCD9C\uACA9 \uC900\uBE44:",
-    creditFooter: "@2026. Developed by MrLuke1618",
+    creditFooter: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618"),
     statFirepower: "\uD654\uAE30 \uD654\uB825 \uBC0F \uC870\uC791\uC131",
     statVitalityVance: "\uC0DD\uC874\uB825 \uBC0F \uCF00\uBE14\uB77C \uBC29\uD638",
     statVitalityElena: "\uC0DD\uC874\uB825 \uBC0F \uBC29\uD638 \uC2E4\uD5D8\uBCF5",
@@ -114672,7 +114672,7 @@ var EndingEpilogueOverlay = ({
       closeLabel: "CLOSE",
       bodyClassName: "p-2.5 md:p-3 flex flex-col gap-2 overflow-hidden",
       footerLeft: /* @__PURE__ */ jsxs14("div", { className: "flex flex-wrap items-center gap-2 text-[11px] text-[#94A3B8]", children: [
-        /* @__PURE__ */ jsx15("span", { className: "font-bold text-[#F8FAFC]", children: "@2026. Developed by MrLuke1618" }),
+        /* @__PURE__ */ jsx15("span", { className: "font-bold text-[#F8FAFC]", children: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618") }),
         /* @__PURE__ */ jsx15("span", { children: "\u2022" }),
         /* @__PURE__ */ jsxs14("span", { className: "text-[#22D3EE] font-semibold", children: [
           "ENDINGS ",
@@ -115731,7 +115731,7 @@ var JokeEndingsOverlay = ({
       closeLabel: "CLOSE",
       bodyClassName: "p-2.5 md:p-3 flex flex-col gap-2 overflow-hidden",
       footerLeft: /* @__PURE__ */ jsxs15("div", { className: "flex flex-wrap items-center gap-2 text-[11px] text-[#94A3B8]", children: [
-        /* @__PURE__ */ jsx16("span", { className: "font-bold text-[#F8FAFC]", children: "@2026. Developed by MrLuke1618" }),
+        /* @__PURE__ */ jsx16("span", { className: "font-bold text-[#F8FAFC]", children: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618") }),
         /* @__PURE__ */ jsx16("span", { children: "\u2022" }),
         /* @__PURE__ */ jsxs15("span", { className: "text-[#22D3EE] font-semibold", children: [
           "ENDINGS ",
@@ -116511,7 +116511,7 @@ var Sector10EpilogueOverlay = ({
       closeLabel: "CLOSE",
       bodyClassName: "p-2.5 md:p-3 flex flex-col gap-2 overflow-hidden",
       footerLeft: /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center gap-2 text-[11px] text-[#94A3B8]", children: [
-        /* @__PURE__ */ jsx17("span", { className: "font-bold text-[#F8FAFC]", children: "@2026. Developed by MrLuke1618" }),
+        /* @__PURE__ */ jsx17("span", { className: "font-bold text-[#F8FAFC]", children: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026. Developed by MrLuke1618") }),
         /* @__PURE__ */ jsx17("span", { children: "\u2022" }),
         /* @__PURE__ */ jsxs16("span", { className: "text-[#22D3EE] font-semibold", children: [
           "ENDINGS ",
