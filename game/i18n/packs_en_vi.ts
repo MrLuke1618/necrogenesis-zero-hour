@@ -2,9 +2,9 @@ import {UiDictionary} from './types';
 
 export const EN_PACK: UiDictionary = {
   langModal: {
-    telemetryHeader: 'AEGIS SECTOR 09 // SELECT TERMINAL LANGUAGE',
-    title: 'TERMINAL LANGUAGE PROTOCOL',
-    subtitle: 'Select primary telemetry, HUD, tactical archive & voice language',
+    telemetryHeader: 'LANGUAGE',
+    title: 'LANGUAGE',
+    subtitle: 'Select your game and voice language.',
     primaryBadge: 'PRIMARY',
     activeLabel: 'ACTIVE',
     previewHint: 'Click any terminal cell to preview live • Confirm to persist',
@@ -111,13 +111,13 @@ export const EN_PACK: UiDictionary = {
     diffRuleNightmare:
       '6 CRT Save Tapes · 0 Reserve Ammo · Hyper-Armor & Full Clearance',
     deployOperativeCta: 'DEPLOY {name}',
-    archivesModalTitle: 'ARCHIVES & RECORDS • SECTOR 09',
+    archivesModalTitle: 'ARCHIVES & RECORDS',
     tabAchievements: 'ACHIEVEMENTS',
     tabLeaderboard: 'LEADERBOARD',
     tabEndings: 'ENDINGS',
     tabMastery: 'MASTERY',
-    settingsModalTitle: 'SETTINGS & CONTROLS • SECTOR 09',
-    settingsAudioSection: 'AUDIO & VOICE TELEMETRY',
+    settingsModalTitle: 'SETTINGS & CONTROLS',
+    settingsAudioSection: 'AUDIO & VOICE',
     settingsInterfaceSection: 'INTERFACE & LANGUAGE',
     settingsControlsSection: 'DESKTOP KEYBINDS & TOUCH CONTROLS',
     masterAudioLabel: 'MASTER AUDIO',
@@ -376,7 +376,7 @@ export const EN_PACK: UiDictionary = {
     mapStateNotInjected: 'NOT INJECTED',
   },
   achievements: {
-    modalTitle: 'ACHIEVEMENT MATRIX • SECTOR 09',
+    modalTitle: 'ACHIEVEMENTS',
     unlockedCountLabel: 'UNLOCKED',
     closeBtn: 'CLOSE',
     allTab: 'ALL',
@@ -557,7 +557,7 @@ export const EN_PACK: UiDictionary = {
     },
   },
   leaderboard: {
-    modalTitle: 'SECTOR 09 • MISSION & EXTRACTION LEADERBOARDS',
+    modalTitle: 'LEADERBOARDS',
     closeBtn: 'CLOSE',
     tabCampaign: 'CAMPAIGN S/A/B/C (TOP 10)',
     allScenarios: 'ALL SCENARIOS',
@@ -1122,12 +1122,12 @@ export const VI_PACK: UiDictionary = {
     diffRuleNightmare:
       '6 Băng Lưu CRT · 0 Đạn Dự Trữ · Siêu Giáp & Yêu Cầu Toàn Quyền',
     deployOperativeCta: 'TRIỂN KHAI {name}',
-    archivesModalTitle: 'HỒ SƠ & KỶ LỤC • KHU VỰC 09',
+    archivesModalTitle: 'HỒ SƠ & KỶ LỤC',
     tabAchievements: 'THÀNH TỰU',
     tabLeaderboard: 'BẢNG XẾP HẠNG',
     tabEndings: 'KẾT THÚC',
     tabMastery: 'HOÀN TẤT',
-    settingsModalTitle: 'CÀI ĐẶT & ĐIỀU KHIỂN • KHU VỰC 09',
+    settingsModalTitle: 'CÀI ĐẶT & ĐIỀU KHIỂN',
     settingsAudioSection: 'ÂM THANH & GIỌNG NÓI',
     settingsInterfaceSection: 'GIAO DIỆN & NGÔN NGỮ',
     settingsControlsSection: 'PHÍM TẮT PC & CẢM ỨNG',

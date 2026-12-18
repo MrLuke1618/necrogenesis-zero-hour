@@ -2773,7 +2773,6 @@ export const SettingsAndControlsModal: React.FC<
     <TacticalModalShell
       ariaLabel={t('menu.settingsModalTitle')}
       title={t('menu.settingsModalTitle')}
-      subtitle="ZERO-SCROLL 4-SLIDE TELEMETRY · LIVE PREVIEWS"
       icon={<Settings size={20} />}
       zIndex={85}
       onClose={onClose}
@@ -2781,11 +2780,7 @@ export const SettingsAndControlsModal: React.FC<
       bodyClassName="p-3 md:p-4 flex flex-col overflow-hidden"
       footerLeft={
         <span className="whitespace-normal break-words leading-snug">
-          {t('menu.creditFooter')} · LOCALE [{locale}] · SLIDE 0{activeSlide + 1}
-          /04 ·{' '}
-          {audioSettings.masterMuted
-            ? 'AUDIO MUTED'
-            : `MASTER ${audioSettings.masterVolume}%`}
+          {t('menu.creditFooter')}
         </span>
       }>
       <div className="h-full flex flex-col gap-2.5 overflow-hidden">
@@ -2876,14 +2871,9 @@ export const SettingsAndControlsModal: React.FC<
                     <span
                       className="text-[14px] font-bold tracking-wider text-[#22D3EE]"
                       style={{fontFamily: FONT_DISPLAY}}>
-                      01. AUDIO &amp; TELEMETRY MIXER
+                      AUDIO MIXER
                     </span>
                   </div>
-                  <span
-                    className="text-[11px] text-[#94A3B8]"
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    4-BUS GAIN
-                  </span>
                 </div>
 
                 <div className="flex-1 min-h-0 flex flex-col justify-center gap-2">
@@ -2981,12 +2971,7 @@ export const SettingsAndControlsModal: React.FC<
                   <span
                     className="text-[13.5px] font-bold tracking-wider text-[#F8FAFC]"
                     style={{fontFamily: FONT_DISPLAY}}>
-                    LIVE TELEMETRY — 94.8 MHZ VISUALIZER
-                  </span>
-                  <span
-                    className="text-[11px] font-semibold text-[#F59E0B]"
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    -6 dB DUCKING BUS
+                    AUDIO VISUALIZER
                   </span>
                 </div>
                 <div className="flex-1 min-h-0">
@@ -3226,7 +3211,7 @@ export const SettingsAndControlsModal: React.FC<
                         {t('menu.terminalLanguageBtn')}
                       </div>
                       <p className="text-[11px] text-[#94A3B8] whitespace-normal break-words leading-snug">
-                        10 Locales · HUD, Archives &amp; Voice Telemetry
+                        10 Languages · Text &amp; Voice
                       </p>
                     </div>
                     <span
