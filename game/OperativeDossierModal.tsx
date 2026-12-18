@@ -1249,9 +1249,30 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           </nav>
 
           <div
-            className="mt-4 [@media(max-height:480px)]:mt-2.5 text-[10px] sm:text-[11px] font-mono tracking-[0.12em] text-slate-300/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] pl-0.5"
+            className="mt-4 [@media(max-height:480px)]:mt-2.5 flex items-center justify-between gap-3 flex-wrap pl-0.5"
             style={{fontFamily: FONT_TELEMETRY}}>
-            {t('menu.creditFooter')}
+            <span className="text-[10px] sm:text-[11px] font-mono tracking-[0.12em] text-slate-300/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+              {t('menu.creditFooter')}
+            </span>
+            <a
+              href="https://www.youtube.com/@luke1618gamer"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube @luke1618gamer"
+              data-guide="Open the official @luke1618gamer YouTube channel in a new tab for devlogs and updates."
+              onClick={() => gameAudio.playCrispClick()}
+              className="inline-flex items-center gap-2 min-h-[36px] px-3 rounded backdrop-blur-sm bg-[#070E17]/70 hover:bg-red-500/15 border border-red-500/40 hover:border-red-400 text-[12px] font-bold tracking-[0.1em] text-slate-200 hover:text-white transition-all focus:outline-none focus:ring-2 focus:ring-red-400">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="text-red-500 shrink-0"
+                aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+              </svg>
+              <span>YOUTUBE • @luke1618gamer</span>
+            </a>
           </div>
         </div>
         </div>
