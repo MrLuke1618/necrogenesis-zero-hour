@@ -48,6 +48,11 @@ import {
   renderShibaPortrait,
 } from './standeeSprites';
 import {
+  canUseVance8DirPilot,
+  computeVancePilotOpticsWorld,
+  drawVancePilotWithWeaponSockets,
+} from './weaponSockets';
+import {
   ElenaPrebakedSheetKey,
   drawElenaPrebakedFrame,
   isElenaPrebakedSheetReady,
@@ -95,22 +100,11 @@ import {
 // Shared lightweight image cache for UI showcase canvases (Dossier & Loadout modals)
 const SHOWCASE_IMG_CACHE: Record<string, HTMLImageElement | null> = {};
 const SHOWCASE_ASSET_KEYS: (keyof typeof ASSET_URLS)[] = [
-  'vance_idle',
-  'vance_walk',
-  'vance_attack',
-  'vance_hurt',
-  'vance_traversal_sheet',
-  'vance_knife_sheet',
-  'vance_pistol_sheet',
-  'vance_heavy_sheet',
-  'elena_idle',
-  'elena_walk',
-  'elena_attack',
-  'elena_hurt',
-  'elena_traversal_sheet',
-  'elena_baton_sheet',
-  'elena_pistol_sheet',
-  'elena_heavy_sheet',
+  'vance_8dir_pilot_atlas',
+  'elena_8dir_pilot_atlas',
+  'vance_survival_atlas',
+  'elena_survival_atlas',
+  'weapons_atlas',
   'pistol_9mm',
   'revolver_38_icon',
   'combat_knife_icon',
@@ -321,6 +315,19 @@ export function getVanceBarrelWorldPos(
   walkBob = 0,
   moveSpeedRatio = 0,
 ): {x: number; y: number; shoulderX: number; shoulderY: number} {
+  if (canUseVance8DirPilot({operativeId: 'vance', equippedWeapon})) {
+    const opt = computeVancePilotOpticsWorld(playerX, playerY, playerAngle, {
+      drawSize: 84,
+      moveSpeedRatio,
+      recoilTimer: recoilKick > 0 ? 0.05 : 0,
+    });
+    return {
+      x: opt.muzzleWorldX,
+      y: opt.muzzleWorldY,
+      shoulderX: opt.shoulderX,
+      shoulderY: opt.shoulderY,
+    };
+  }
   const sock = getStandeeHandAndBarrelPos(
     playerX,
     playerY,
@@ -381,6 +388,7 @@ export function drawTopDownVanceEnhanced(
     vanceImg: HTMLImageElement | null | undefined;
     assets?: Record<string, HTMLImageElement | null>;
     inBeam?: boolean;
+    bioScannerActive?: boolean;
     damageFlashTimer?: number;
     isStealthActive?: boolean;
     isDying?: boolean;
@@ -425,6 +433,7 @@ export function drawTopDownVanceEnhanced(
     vanceImg,
     assets,
     inBeam = true,
+    bioScannerActive = false,
     damageFlashTimer = 0,
     isStealthActive = false,
     isDying = false,
@@ -520,6 +529,7 @@ export function drawTopDownVanceEnhanced(
       knifeSlashTimer: dyingActive ? 0 : knifeSlashTimer,
       knifeSlashDurationSec,
       equippedWeapon: dyingActive ? 'unarmed' : equippedWeapon,
+      aimAngle: angle,
       moveSpeedRatio: dyingActive ? 0 : moveSpeedRatio,
       hp: dyingActive ? 0 : Math.max(0, hpRatio * 100),
       isDying: dyingActive,
@@ -528,6 +538,8 @@ export function drawTopDownVanceEnhanced(
       hurtTimer: damageFlashTimer,
       animTime: dyingActive && resolvedDeathElapsed !== undefined ? resolvedDeathElapsed : timeSec,
       timeSec,
+      bioScannerActive,
+      flashlightOn,
       assets,
     });
 
@@ -555,6 +567,18 @@ export function drawTopDownVanceEnhanced(
         animTime: timeSec,
       };
       const skipMeleeArcFx =
+        canUseVance8DirPilot({
+          operativeId,
+          equippedWeapon,
+          isDying: dyingActive,
+          hp: dyingActive ? 0 : Math.max(0, hpRatio * 100),
+          isStealthActive,
+          isReloading: reloadTimer > 0,
+          hurtTimer: damageFlashTimer,
+          knifeSlashTimer,
+          playerAction,
+          assets,
+        }) ||
         (operativeId === 'vance' &&
           shouldSkipExternalWeaponFxForVance(stanceProbe, assets)) ||
         (operativeId === 'elena' &&
@@ -2879,7 +2903,16 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
             showcaseAssets,
           );
 
+        const pilot8DirShowcaseReady = canUseVance8DirPilot({
+          operativeId: opSheetId,
+          equippedWeapon: activeFigureWeapon,
+          hp: !isDossier && isDanger ? 20 : 100,
+          hurtTimer: 0,
+          assets: showcaseAssets,
+        });
+
         if (
+          pilot8DirShowcaseReady ||
           vanceShowcaseReady ||
           elenaShowcaseReady ||
           opRenderer.isActionReady(
@@ -2917,7 +2950,90 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
 
           const outfitVar = OUTFIT_SPECS[st.outfitId][opSheetId];
 
-          if (vanceShowcaseReady && vanceShowcaseStance) {
+          if (pilot8DirShowcaseReady) {
+            const showcaseAimAngle = 0.08 * Math.sin(t * 1.4);
+            const showcaseHp = !isDossier && isDanger ? 20 : 100;
+            const showcaseDrawSize = sprSize * 0.92;
+            const showcaseOptics = computeVancePilotOpticsWorld(
+              centerX,
+              footY,
+              showcaseAimAngle,
+              {
+                operativeId: opSheetId,
+                equippedWeapon: activeFigureWeapon,
+                drawSize: showcaseDrawSize,
+                hp: showcaseHp,
+                maxHp: 100,
+                flashlightOn: true,
+                animTime: t,
+                useExplicitAngle: true,
+              },
+            );
+            // Subtle live flashlight cone & tactical laser snapped directly to barrel muzzle
+            const mx = showcaseOptics.muzzleWorldX;
+            const my = showcaseOptics.muzzleWorldY;
+            if (activeFigureWeapon !== 'unarmed') {
+              ctx.save();
+              const coneLen = Math.max(70, w * 0.55);
+              const coneSpread = 0.24;
+              const cg = ctx.createRadialGradient(mx, my, 2, mx, my, coneLen);
+              cg.addColorStop(
+                0,
+                isElena
+                  ? 'rgba(103, 232, 249, 0.28)'
+                  : 'rgba(255, 243, 176, 0.28)',
+              );
+              cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = cg;
+              ctx.beginPath();
+              ctx.moveTo(mx, my);
+              ctx.arc(
+                mx,
+                my,
+                coneLen,
+                showcaseAimAngle - coneSpread,
+                showcaseAimAngle + coneSpread,
+              );
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.strokeStyle = isElena
+                ? 'rgba(34, 211, 238, 0.72)'
+                : 'rgba(239, 68, 68, 0.72)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(mx, my);
+              ctx.lineTo(
+                mx + Math.cos(showcaseAimAngle) * coneLen,
+                my + Math.sin(showcaseAimAngle) * coneLen,
+              );
+              ctx.stroke();
+
+              // Crisp muzzle emitter dot
+              ctx.fillStyle = isElena ? '#A5F3FC' : '#FEF3C7';
+              ctx.beginPath();
+              ctx.arc(mx, my, 2.4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            drawVancePilotWithWeaponSockets(ctx, {
+              x: centerX,
+              y: footY,
+              drawSize: showcaseDrawSize,
+              aimAngle: showcaseAimAngle,
+              facingRight: true,
+              operativeId: opSheetId,
+              equippedWeapon: activeFigureWeapon,
+              hp: showcaseHp,
+              maxHp: 100,
+              timeSec: t,
+              scaleX: breathScaleY,
+              scaleY: breathScaleY,
+              flashlightOn: true,
+              useExplicitAngle: true,
+              assets: showcaseAssets,
+            });
+          } else if (vanceShowcaseReady && vanceShowcaseStance) {
             drawVancePrebakedFrame(ctx, {
               x: centerX,
               y: footY,

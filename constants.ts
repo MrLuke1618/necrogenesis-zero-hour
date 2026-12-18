@@ -1135,6 +1135,83 @@ export const ASSET_URLS = {
   boss3_attack: 'assets/images/boss3_apex_warden_attack.png',
   boss3_hurt: 'assets/images/boss3_apex_warden_hurt.png',
   boss3_death: 'assets/images/boss3_apex_warden_death.png',
+
+  // Layered Zone Tiles & Prop Atlases (1F, B1, B2)
+  zone_1f_base_tile: 'assets/images/zone_1f_base_tile.webp',
+  zone_1f_props_atlas: 'assets/images/zone_1f_props_atlas.webp',
+  zone_1f_props_ext_atlas: 'assets/images/zone_1f_props_ext_atlas.webp',
+  zone_b1_base_tile: 'assets/images/zone_b1_base_tile.webp',
+  zone_b1_props_atlas: 'assets/images/zone_b1_props_atlas.webp',
+  zone_b2_base_tile: 'assets/images/zone_b2_base_tile.webp',
+  zone_b2_props_atlas: 'assets/images/zone_b2_props_atlas.webp',
+
+  // 4:3 Pre-Rendered Extraction Wave Backgrounds & World Props/Decals
+  ext_bg_wave1_atrium: 'assets/images/ext_bg_wave1_atrium.webp',
+  ext_bg_wave2_flooded: 'assets/images/ext_bg_wave2_flooded.webp',
+  ext_bg_wave3_reactor: 'assets/images/ext_bg_wave3_reactor.webp',
+  prop_fuel_drum: './assets/images/prop_fuel_drum.webp',
+  prop_shock_conduit: './assets/images/prop_shock_conduit.webp',
+  prop_cryo_canister: './assets/images/prop_cryo_canister.webp',
+  prop_security_relay: './assets/images/prop_security_relay.webp',
+  prop_time_pylon: './assets/images/prop_time_pylon.webp',
+  prop_drop_pod: './assets/images/prop_drop_pod.webp',
+  prop_extraction_flare: './assets/images/prop_extraction_flare.webp',
+  prop_steel_pillar_heavy: './assets/images/prop_steel_pillar_heavy.webp',
+  prop_cryo_reactor_core: './assets/images/prop_cryo_reactor_core.webp',
+  prop_medical_gurney: './assets/images/prop_medical_gurney.webp',
+  prop_facility_desk: './assets/images/prop_facility_desk.webp',
+  prop_server_workbench: './assets/images/prop_server_workbench.webp',
+  decal_acid_bio_pool: './assets/images/decal_acid_bio_pool.webp',
+  decal_scorch_splatter: './assets/images/decal_scorch_splatter.webp',
+
+  // HD 256-Cell 8-Directional Operative + Survival + Shared Arsenal Atlases
+  vance_8dir_pilot_atlas: 'assets/images/vance_8dir_pilot_atlas.webp',
+  elena_8dir_pilot_atlas: 'assets/images/elena_8dir_pilot_atlas.webp',
+  vance_survival_atlas: 'assets/images/vance_survival_atlas.webp',
+  elena_survival_atlas: 'assets/images/elena_survival_atlas.webp',
+  weapons_atlas: 'assets/images/weapons_atlas.webp',
+
+  // 3-Dir Standard Enemy Atlases (WebP q92)
+  enemy_husk_atlas: 'assets/images/enemy_husk_atlas.webp',
+  enemy_blind_crawler_atlas: 'assets/images/enemy_blind_crawler_atlas.webp',
+  enemy_acid_spitter_atlas: 'assets/images/enemy_acid_spitter_atlas.webp',
+  enemy_armored_riot_husk_atlas:
+    'assets/images/enemy_armored_riot_husk_atlas.webp',
+  enemy_bio_warden_atlas: 'assets/images/enemy_bio_warden_atlas.webp',
+
+  // Boss Atlases (WebP q92)
+  boss_goliath_atlas: 'assets/images/boss_goliath_atlas.webp',
+  boss_hydra_atlas: 'assets/images/boss_hydra_atlas.webp',
+  boss_apex_warden_atlas: 'assets/images/boss_apex_warden_atlas.webp',
+
+  // 27 Flow AI Pickup & Inventory Icons (192x192 WebP)
+  item_ammo_38: 'assets/images/item_ammo_38.webp',
+  item_ammo_smg: 'assets/images/item_ammo_smg.webp',
+  item_ammo_shotgun: 'assets/images/item_ammo_shotgun.webp',
+  item_ammo_magnum: 'assets/images/item_ammo_magnum.webp',
+  item_ammo_cryo_cell: 'assets/images/item_ammo_cryo_cell.webp',
+  item_ammo_acid_rounds: 'assets/images/item_ammo_acid_rounds.webp',
+  item_ammo_incendiary_rounds: 'assets/images/item_ammo_incendiary_rounds.webp',
+  item_flashbang: 'assets/images/item_flashbang.webp',
+  item_frag_grenade: 'assets/images/item_frag_grenade.webp',
+  item_blue_herb: 'assets/images/item_blue_herb.webp',
+  item_med_spray: 'assets/images/item_med_spray.webp',
+  item_antidote_gel: 'assets/images/item_antidote_gel.webp',
+  item_enhanced_biogel: 'assets/images/item_enhanced_biogel.webp',
+  item_chem_fluid: 'assets/images/item_chem_fluid.webp',
+  item_scrap_metal: 'assets/images/item_scrap_metal.webp',
+  item_high_grade_gunpowder: 'assets/images/item_high_grade_gunpowder.webp',
+  item_glass_bottle: 'assets/images/item_glass_bottle.webp',
+  item_bolt_cutters: 'assets/images/item_bolt_cutters.webp',
+  item_keycard_alpha: 'assets/images/item_keycard_alpha.webp',
+  item_security_override_card: 'assets/images/item_security_override_card.webp',
+  item_lab_access_badge: 'assets/images/item_lab_access_badge.webp',
+  item_silver_directors_key: 'assets/images/item_silver_directors_key.webp',
+  item_upgrade_extended_barrel: 'assets/images/item_upgrade_extended_barrel.webp',
+  item_upgrade_reinforced_stock: 'assets/images/item_upgrade_reinforced_stock.webp',
+  item_upgrade_custom_parts: 'assets/images/item_upgrade_custom_parts.webp',
+  item_ballistic_vest: 'assets/images/item_ballistic_vest.webp',
+  item_hazmat_coat: 'assets/images/item_hazmat_coat.webp',
 } as const;
 
 export const BGM_URLS = {

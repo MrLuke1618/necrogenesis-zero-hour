@@ -16,6 +16,10 @@ import {
   getVancePrebakedMuzzleOffset,
   resolveVanceStanceFrame,
 } from './vancePrebakedSheets';
+import {
+  canUseVance8DirPilot,
+  computeVancePilotOpticsWorld,
+} from './weaponSockets';
 
 export type {OperativeAnimationState};
 
@@ -60,6 +64,8 @@ export interface ResolveOperativeOpticsOpts {
   recoilTimer?: number;
   isReloading?: boolean;
   isFocusing?: boolean;
+  bioScannerActive?: boolean;
+  flashlightOn?: boolean;
 }
 
 export interface VanceMuzzleAndShoulderWorld {
@@ -405,6 +411,42 @@ export function resolveVanceMuzzleAndShoulderWorld(
 
   const isElena =
     opts?.operativeId === 'elena_rostova' || opts?.operativeId === 'elena';
+  if (
+    canUseVance8DirPilot({
+      operativeId: opts?.operativeId ?? 'vance',
+      equippedWeapon: equippedWeaponId ?? (isElena ? 'revolver_38' : 'pistol_9mm'),
+      isStealthActive: opts?.isStealthActive,
+      isReloading,
+      playerAction,
+    })
+  ) {
+    const pilotOpt = computeVancePilotOpticsWorld(playerX, playerY, aimAngle, {
+      operativeId: opts?.operativeId ?? 'vance',
+      equippedWeapon: equippedWeaponId ?? (isElena ? 'revolver_38' : 'pistol_9mm'),
+      bioScannerActive: Boolean(opts?.bioScannerActive),
+      flashlightOn: Boolean(opts?.flashlightOn),
+      drawSize: isElena ? 81 : 84,
+      moveSpeedRatio: isRunning ? 1 : 0,
+      isSprinting: Boolean(opts?.isSprinting),
+      playerAction,
+      isFocusing: opts?.isFocusing,
+      recoilTimer: opts?.recoilTimer,
+      animTime: timeSec,
+    });
+    return {
+      facingRight: pilotOpt.facingRight,
+      facingSign: pilotOpt.facingRight ? 1 : -1,
+      aimPitch: resolveOperativeAimPitch(aimAngle, pilotOpt.facingRight, true, true),
+      sprintBobY: 0,
+      stanceCategory: 'PISTOL',
+      shoulderX: pilotOpt.shoulderX,
+      shoulderY: pilotOpt.shoulderY,
+      laserStartX: pilotOpt.muzzleWorldX,
+      laserStartY: pilotOpt.muzzleWorldY,
+      showTacticalLaser: !isElena,
+      laserActive: !isElena && !isRunning && !isReloading,
+    };
+  }
   const drawSize = isElena ? 81 : 84;
   const footRatio = RUN_FOOT_PIVOT_Y / RUN_CELL_NORMALIZED_SIZE;
   const weaponKey = equippedWeaponId ?? (isElena ? 'revolver_38' : 'pistol_9mm');

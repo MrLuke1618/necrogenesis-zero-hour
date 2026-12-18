@@ -443,6 +443,7 @@ import {
   resolveVanceMuzzleAndShoulderWorld,
 } from './game/spriteCache';
 import {warmAllVancePrebakedSheets} from './game/vancePrebakedSheets';
+import {updateOperativeFacingTick} from './game/weaponSockets';
 import {
   FACILITY_ROOMS,
   createInitialCrates,
@@ -27479,6 +27480,22 @@ function NecrogenesisGame() {
         preShoulder.y + Math.sin(s.playerAngle) * getConfig('flashlightRange');
     }
 
+    // Single-source-of-truth facing lock: computed ONCE per simulation tick from fixed character-center -> cursor
+    const bodyCenterY = s.playerY - 26;
+    const centerDx = worldAimX - s.playerX;
+    const centerDy = worldAimY - bodyCenterY;
+    const centerDistPx = Math.hypot(centerDx, centerDy);
+    const centerAimAngle =
+      centerDistPx > 0.5 ? Math.atan2(centerDy, centerDx) : s.playerAngle;
+    updateOperativeFacingTick({
+      operativeId: operativeIdRef.current,
+      centerAimAngle,
+      cursorDistPx:
+        !isMobile && raw.hasMouseMoved && !raw.quickTurnHold
+          ? centerDistPx
+          : 120,
+    });
+
     const vanceOptics = isVanceOp
       ? resolveVanceMuzzleAndShoulderWorld(
           s.playerX,
@@ -27581,14 +27598,19 @@ function NecrogenesisGame() {
     const dyBarrel = worldAimY - activeLaserOriginY;
     const cursorDistFromBarrel = Math.hypot(dxBarrel, dyBarrel);
 
+    const barrelAimAng = Math.atan2(dyBarrel, dxBarrel);
+    const sameHemisphere =
+      Math.cos(barrelAimAng - s.playerAngle) > 0.45 &&
+      Math.hypot(worldAimX - s.playerX, worldAimY - (s.playerY - 34)) > 42;
     const rayAngle =
       vatsLockedEnemy
-        ? Math.atan2(dyBarrel, dxBarrel)
+        ? barrelAimAng
         : !isMobile &&
             raw.hasMouseMoved &&
             !raw.quickTurnHold &&
-            cursorDistFromBarrel > 14
-          ? Math.atan2(dyBarrel, dxBarrel)
+            cursorDistFromBarrel > 14 &&
+            sameHemisphere
+          ? barrelAimAng
           : s.playerAngle;
     s.shotAngle = rayAngle;
 

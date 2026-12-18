@@ -19,6 +19,11 @@ import {
 import {clamp} from '../utils/helper';
 import {BossEncounterRuntime} from './bossSystem';
 import {
+  drawBatchAEnemyAtlasFrame,
+  isBatchAEnemyAtlasReady,
+  isBatchAEnemyId,
+} from './enemyAtlases';
+import {
   drawDirectionalContactShadow,
   drawDirectionalRimHighlight,
 } from './engine25d';
@@ -45,6 +50,10 @@ import {
   warmAllVancePrebakedSheets,
   warmVancePrebakedSheet,
 } from './vancePrebakedSheets';
+import {
+  canUseVance8DirPilot,
+  drawVancePilotWithWeaponSockets,
+} from './weaponSockets';
 import {
   BioHuskEntity,
   EquippedWeapon,
@@ -149,28 +158,28 @@ export const STANDEE_ACTION_CONFIGS: Record<
     DEATH: makeStripConfig('warden_death', 11, false),
   },
   boss_goliath: {
-    IDLE: makeStripConfig('boss1_idle', 8, true),
-    WALK: makeStripConfig('boss1_walk', 10, true),
-    RUN: makeStripConfig('boss1_run', 16, true),
-    ATTACK: makeStripConfig('boss1_attack', 18, true),
-    HURT: makeStripConfig('boss1_hurt', 12, false),
-    DEATH: makeStripConfig('boss1_death', 10, false),
+    IDLE: makeStripConfig('boss_goliath_atlas', 8, true),
+    WALK: makeStripConfig('boss_goliath_atlas', 10, true),
+    RUN: makeStripConfig('boss_goliath_atlas', 16, true),
+    ATTACK: makeStripConfig('boss_goliath_atlas', 18, true),
+    HURT: makeStripConfig('boss_goliath_atlas', 12, false),
+    DEATH: makeStripConfig('boss_goliath_atlas', 10, false),
   },
   boss_hydra: {
-    IDLE: makeStripConfig('boss2_idle', 8, true),
-    WALK: makeStripConfig('boss2_walk', 10, true),
-    RUN: makeStripConfig('boss2_run', 14, true),
-    ATTACK: makeStripConfig('boss2_attack', 17, true),
-    HURT: makeStripConfig('boss2_hurt', 12, false),
-    DEATH: makeStripConfig('boss2_death', 10, false),
+    IDLE: makeStripConfig('boss_hydra_atlas', 8, true),
+    WALK: makeStripConfig('boss_hydra_atlas', 10, true),
+    RUN: makeStripConfig('boss_hydra_atlas', 14, true),
+    ATTACK: makeStripConfig('boss_hydra_atlas', 17, true),
+    HURT: makeStripConfig('boss_hydra_atlas', 12, false),
+    DEATH: makeStripConfig('boss_hydra_atlas', 10, false),
   },
   boss_apex_warden: {
-    IDLE: makeStripConfig('boss3_idle', 8, true),
-    WALK: makeStripConfig('boss3_walk', 11, true),
-    RUN: makeStripConfig('boss3_run', 16, true),
-    ATTACK: makeStripConfig('boss3_attack', 19, true),
-    HURT: makeStripConfig('boss3_hurt', 13, false),
-    DEATH: makeStripConfig('boss3_death', 10, false),
+    IDLE: makeStripConfig('boss_apex_warden_atlas', 8, true),
+    WALK: makeStripConfig('boss_apex_warden_atlas', 11, true),
+    RUN: makeStripConfig('boss_apex_warden_atlas', 16, true),
+    ATTACK: makeStripConfig('boss_apex_warden_atlas', 19, true),
+    HURT: makeStripConfig('boss_apex_warden_atlas', 13, false),
+    DEATH: makeStripConfig('boss_apex_warden_atlas', 10, false),
   },
 };
 
@@ -652,6 +661,7 @@ export function drawUprightStandee25D(
     knifeSlashTimer?: number;
     knifeSlashDurationSec?: number;
     equippedWeapon?: EquippedWeapon;
+    aimAngle?: number;
     moveSpeedRatio?: number;
     hp?: number;
     isDying?: boolean;
@@ -659,6 +669,10 @@ export function drawUprightStandee25D(
     deathElapsedSec?: number;
     hurtTimer?: number;
     animTime?: number;
+    bioScannerActive?: boolean;
+    flashlightOn?: boolean;
+    facingAngle?: number;
+    enemyState?: string;
     assets: Record<string, HTMLImageElement | null>;
   },
 ): boolean {
@@ -668,6 +682,8 @@ export function drawUprightStandee25D(
     wx,
     wy,
     drawSize,
+    facingAngle,
+    enemyState,
     footAnchorRatio = 0.91,
     shadowRx,
     shadowRy,
@@ -700,6 +716,7 @@ export function drawUprightStandee25D(
     knifeSlashTimer = 0,
     knifeSlashDurationSec,
     equippedWeapon,
+    aimAngle = 0,
     moveSpeedRatio = 0,
     hp,
     isDying = false,
@@ -707,6 +724,8 @@ export function drawUprightStandee25D(
     deathElapsedSec,
     hurtTimer = 0,
     animTime,
+    bioScannerActive = false,
+    flashlightOn = false,
     assets,
   } = opts;
 
@@ -814,7 +833,26 @@ export function drawUprightStandee25D(
         ? 'WALK'
         : tracker.anim.currentAction;
 
+  const pilot8DirReady =
+    (sheetId === 'vance' || sheetId === 'elena') &&
+    canUseVance8DirPilot({
+      operativeId: sheetId,
+      equippedWeapon,
+      isDying: dyingNow,
+      hp,
+      isStealthActive,
+      isReloading,
+      hurtTimer,
+      knifeSlashTimer,
+      playerAction,
+      assets,
+    });
+
+  const batchAEnemyReady = isBatchAEnemyAtlasReady(sheetId, assets);
+
   if (
+    !pilot8DirReady &&
+    !batchAEnemyReady &&
     !vancePrebakedReady &&
     !elenaPrebakedReady &&
     !renderer.isActionReady(legacyStripAction, assets, activeOutfit)
@@ -919,7 +957,51 @@ export function drawUprightStandee25D(
 
   // 3. Clean, Unaltered Pre-Rendered Pixel-Art Standee (`imageSmoothingEnabled = false`)
   let drewPrebakedOperative = false;
-  if (sheetId === 'vance' && vanceStance) {
+  if (
+    (sheetId === 'vance' || sheetId === 'elena') &&
+    canUseVance8DirPilot({
+      operativeId: sheetId,
+      equippedWeapon,
+      isDying: dyingNow,
+      hp,
+      isStealthActive,
+      isReloading,
+      hurtTimer,
+      knifeSlashTimer,
+      playerAction,
+      assets,
+    })
+  ) {
+    drewPrebakedOperative = drawVancePilotWithWeaponSockets(ctx, {
+      operativeId: sheetId,
+      equippedWeapon,
+      bioScannerActive,
+      flashlightOn,
+      x: wx + jitterX + offsetX,
+      y: wy + offsetY,
+      drawSize,
+      aimAngle,
+      moveSpeedRatio,
+      isSprinting: Boolean(isSprinting),
+      playerAction,
+      isDying: dyingNow,
+      deathElapsedSec,
+      hp,
+      maxHp: 100,
+      hurtTimer,
+      isStealthActive,
+      recoilTimer: fireRecoilTimer,
+      muzzleFlashTimer,
+      knifeSlashTimer,
+      knifeSlashDurationSec,
+      animTime: animTime ?? timeSec,
+      alpha,
+      scaleX,
+      scaleY,
+      assets,
+    });
+  }
+  if (!drewPrebakedOperative && sheetId === 'vance' && vanceStance) {
     const preRes = drawVancePrebakedFrame(ctx, {
       x: wx + jitterX + offsetX,
       y: wy + offsetY,
@@ -934,7 +1016,7 @@ export function drawUprightStandee25D(
       assets,
     });
     drewPrebakedOperative = preRes.drew;
-  } else if (sheetId === 'elena' && elenaStance) {
+  } else if (!drewPrebakedOperative && sheetId === 'elena' && elenaStance) {
     const preRes = drawElenaPrebakedFrame(ctx, {
       x: wx + jitterX + offsetX,
       y: wy + offsetY,
@@ -949,6 +1031,25 @@ export function drawUprightStandee25D(
       assets,
     });
     drewPrebakedOperative = preRes.drew;
+  }
+
+  if (!drewPrebakedOperative && isBatchAEnemyId(sheetId) && batchAEnemyReady) {
+    drewPrebakedOperative = drawBatchAEnemyAtlasFrame(ctx, {
+      sheetId,
+      action: tracker.anim.currentAction,
+      enemyState,
+      animTimer: tracker.anim.timer,
+      timeSec: animTime ?? timeSec,
+      facingAngle,
+      facingRight: tracker.facingRight,
+      wx: wx + jitterX + offsetX,
+      wy: wy + offsetY,
+      drawSize,
+      scaleX,
+      scaleY,
+      alpha,
+      assets,
+    });
   }
 
   if (!drewPrebakedOperative) {
@@ -1616,75 +1717,19 @@ const PRELOAD_SPRITE_KEYS: (keyof typeof ASSET_URLS)[] = [
   'grenade_launcher_icon',
   'tactical_smg_icon',
   'heavy_magnum_icon',
-  'vance_idle',
-  'vance_walk',
-  'vance_run',
-  'vance_attack',
-  'vance_hurt',
-  'vance_death',
-  'vance_traversal_sheet',
-  'vance_knife_sheet',
-  'vance_pistol_sheet',
-  'vance_heavy_sheet',
-  'elena_idle',
-  'elena_walk',
-  'elena_run',
-  'elena_attack',
-  'elena_hurt',
-  'elena_death',
-  'elena_traversal_sheet',
-  'elena_baton_sheet',
-  'elena_pistol_sheet',
-  'elena_heavy_sheet',
-  'husk_idle',
-  'husk_walk',
-  'husk_run',
-  'husk_attack',
-  'husk_hurt',
-  'husk_death',
-  'crawler_idle',
-  'crawler_walk',
-  'crawler_human_crawl',
-  'crawler_run',
-  'crawler_attack',
-  'crawler_hurt',
-  'crawler_death',
-  'spitter_idle',
-  'spitter_walk',
-  'spitter_run',
-  'spitter_attack',
-  'spitter_hurt',
-  'spitter_death',
-  'riot_idle',
-  'riot_walk',
-  'riot_run',
-  'riot_attack',
-  'riot_hurt',
-  'riot_death',
-  'warden_idle',
-  'warden_walk',
-  'warden_run',
-  'warden_attack',
-  'warden_hurt',
-  'warden_death',
-  'boss1_idle',
-  'boss1_walk',
-  'boss1_run',
-  'boss1_attack',
-  'boss1_hurt',
-  'boss1_death',
-  'boss2_idle',
-  'boss2_walk',
-  'boss2_run',
-  'boss2_attack',
-  'boss2_hurt',
-  'boss2_death',
-  'boss3_idle',
-  'boss3_walk',
-  'boss3_run',
-  'boss3_attack',
-  'boss3_hurt',
-  'boss3_death',
+  'vance_8dir_pilot_atlas',
+  'elena_8dir_pilot_atlas',
+  'vance_survival_atlas',
+  'elena_survival_atlas',
+  'weapons_atlas',
+  'enemy_husk_atlas',
+  'enemy_blind_crawler_atlas',
+  'enemy_acid_spitter_atlas',
+  'enemy_armored_riot_husk_atlas',
+  'enemy_bio_warden_atlas',
+  'boss_goliath_atlas',
+  'boss_hydra_atlas',
+  'boss_apex_warden_atlas',
 ];
 
 export {
@@ -1928,8 +1973,20 @@ export function renderOperativeSprite(
       assets,
     );
 
+  const pilot8DirReadyShowcase =
+    (sheetId === 'vance' || sheetId === 'elena') &&
+    canUseVance8DirPilot({
+      operativeId: sheetId,
+      equippedWeapon,
+      isDying: dyingActive,
+      hp: dyingActive ? 0 : 100,
+      playerAction: stanceAction,
+      assets,
+    });
+
   let resolvedAction = action;
   if (
+    !pilot8DirReadyShowcase &&
     !vancePrebakedReady &&
     !elenaPrebakedReady &&
     !renderer.isActionReady(resolvedAction, assets, activeOutfit)
@@ -2730,7 +2787,7 @@ export function renderDevCameoSprite(
 
 /**
  * High-resolution pixel-art bust portrait for The Architect (`MrLuke1618`)
- * using strictly `assets/images/mrluke_architect_portrait.png` (`828x902`).
+ * using strictly `assets/images/mrluke_architect_portrait.webp` (`828x902`).
  */
 export function renderDevArchitectPortrait(
   ctx: CanvasRenderingContext2D,
@@ -2751,7 +2808,7 @@ export function renderDevArchitectPortrait(
     w,
     h,
     borderCol = '#22D3EE',
-    subLabel = '@2026 MRLUKE1618',
+    subLabel = 'SYSTEM ARCHITECT',
     timeSec = 0,
     assets: externalAssets,
   } = opts;
@@ -3179,7 +3236,7 @@ export function renderShibaDirectorSprite(
 
 /**
  * High-resolution pixel-art bust portrait for Chief Director Shiba (`UNIT GOOD-BOY-09`)
- * using strictly `assets/images/shiba_command_portrait.png` (`612x786`).
+ * using strictly `assets/images/shiba_command_portrait.webp` (`612x786`).
  */
 export function renderShibaPortrait(
   ctx: CanvasRenderingContext2D,

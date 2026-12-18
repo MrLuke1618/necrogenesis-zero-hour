@@ -3,6 +3,11 @@ import {clamp, drawAsset, formatTime} from '../utils/helper';
 import {acousticDirector, canEnemyHearDecoyAt} from './acousticDirector';
 import {drawTopDownVanceEnhanced} from './CharacterSprites';
 import {
+  drawZone1fPilotFloor,
+  drawZone1fPilotLandmarkProp,
+} from './zone1fPilotLayers';
+import {TRAINING_WAYPOINTS} from './trainingArea';
+import {
   BossEncounterRuntime,
   drawActiveBoss25D,
   drawArenaTraps25D,
@@ -107,6 +112,13 @@ import {
   resolveVanceMuzzleAndShoulderWorld,
 } from './spriteCache';
 import {isVancePrebakedSheetReady} from './vancePrebakedSheets';
+import {
+  canUseVance8DirPilot,
+  computeVancePilotOpticsWorld,
+  drawDroppedWeaponOnDeath,
+  drawPilotShellSprite,
+  drawVancePilotBodyOnly,
+} from './weaponSockets';
 import {
   StandeeSheetId,
   drawCharacterLoadingRing,
@@ -232,6 +244,7 @@ export interface RenderFrameState {
   sector00Unlocked?: boolean;
   aegis00Unlocked?: boolean;
   ballisticDummies?: BallisticDummyTarget[];
+  trainingStepIndex?: number;
   floatingDamageNumbers?: FloatingDamageNumber[];
   tacticalCallouts?: TacticalCallout[];
   vatsRenderState?: VatsRenderState | null;
@@ -585,6 +598,13 @@ function countReadyStaticTextures(
     'floor_b2_bio_reactor_bg',
     'floor_b1_containment_bg',
     'floor_1f_upper_facility_bg',
+  'zone_1f_base_tile',
+  'zone_1f_props_atlas',
+  'zone_1f_props_ext_atlas',
+  'zone_b1_base_tile',
+  'zone_b1_props_atlas',
+  'zone_b2_base_tile',
+  'zone_b2_props_atlas',
     'three_emblem_pedestal',
     'crt_save_terminal',
     'storage_chest',
@@ -1291,6 +1311,9 @@ export function drawFloorBackdrop25D(
   options?: {staticOnly?: boolean},
 ): boolean {
   void options;
+  if (drawZone1fPilotFloor(ctx, room, assets)) {
+    return true;
+  }
   const key =
     room.isSafeRoom && room.id !== 'b2_elevator'
       ? 'safe_room_sanctuary_bg'
@@ -1798,6 +1821,8 @@ function drawMutantEntity25D(
     offsetY: silOffsetY,
     scaleX: silScaleX,
     scaleY: silScaleY,
+    facingAngle: h.angle,
+    enemyState: h.state,
     assets,
   });
 
@@ -2884,6 +2909,133 @@ function drawStaticExtractionArenaDecals(
   ctx.restore();
 }
 
+function drawTrainingRangeFloorOverlay(
+  ctx: CanvasRenderingContext2D,
+  timeSec: number,
+  playerX: number,
+  playerY: number,
+  stepIndex: number,
+): void {
+  const pads = [
+    {
+      x: TRAINING_WAYPOINTS.sprintPad.x,
+      y: TRAINING_WAYPOINTS.sprintPad.y,
+      color: '#22D3EE',
+      label: 'SPRINT PAD',
+      r: 52,
+      active: stepIndex === 0,
+    },
+    {
+      x: TRAINING_WAYPOINTS.opticalSensor.x,
+      y: TRAINING_WAYPOINTS.opticalSensor.y + 42,
+      color: '#22D3EE',
+      label: 'OPTICAL TARGET',
+      r: 44,
+      active: stepIndex === 1,
+    },
+    {
+      x: TRAINING_WAYPOINTS.stealthPad.x,
+      y: TRAINING_WAYPOINTS.stealthPad.y,
+      color: '#A78BFA',
+      label: 'STEALTH PAD',
+      r: 52,
+      active: stepIndex === 2,
+    },
+    {
+      x: TRAINING_WAYPOINTS.ammoCrate.x,
+      y: TRAINING_WAYPOINTS.ammoCrate.y,
+      color: '#22D3EE',
+      label: 'AMMO CRATE',
+      r: 54,
+      active: stepIndex === 4,
+    },
+    {
+      x: TRAINING_WAYPOINTS.throwableZone.x,
+      y: TRAINING_WAYPOINTS.throwableZone.y,
+      color: '#F97316',
+      label: 'THROW ZONE',
+      r: 56,
+      active: stepIndex === 7,
+    },
+    {
+      x: TRAINING_WAYPOINTS.medStation.x,
+      y: TRAINING_WAYPOINTS.medStation.y,
+      color: '#10B981',
+      label: 'BIO-TRIAGE',
+      r: 54,
+      active: stepIndex === 9,
+    },
+    {
+      x: TRAINING_WAYPOINTS.crtTerminal.x,
+      y: TRAINING_WAYPOINTS.crtTerminal.y,
+      color: '#22D3EE',
+      label: 'CRT SAVE',
+      r: 48,
+      active: stepIndex === 10,
+    },
+  ];
+
+  ctx.save();
+  for (const pad of pads) {
+    const dist = Math.hypot(playerX - pad.x, playerY - pad.y);
+    const near = dist <= pad.r + 36;
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * (pad.active ? 5.2 : 2.2));
+
+    const grad = ctx.createRadialGradient(
+      pad.x,
+      pad.y,
+      pad.r * 0.18,
+      pad.x,
+      pad.y,
+      pad.r * 1.45,
+    );
+    grad.addColorStop(
+      0,
+      pad.active
+        ? `${pad.color}44`
+        : near
+          ? `${pad.color}28`
+          : `${pad.color}16`,
+    );
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(pad.x, pad.y, pad.r * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = pad.color;
+    ctx.globalAlpha = pad.active ? 0.65 + pulse * 0.35 : 0.35;
+    ctx.lineWidth = pad.active ? 3 : 1.8;
+    ctx.beginPath();
+    ctx.arc(pad.x, pad.y, pad.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (pad.active) {
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -timeSec * 28;
+      ctx.beginPath();
+      ctx.arc(pad.x, pad.y, pad.r + 10 + pulse * 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.globalAlpha = pad.active ? 0.96 : 0.65;
+    ctx.fillStyle = '#0B1220';
+    ctx.beginPath();
+    ctx.roundRect(pad.x - 56, pad.y + pad.r + 6, 112, 18, 4);
+    ctx.fill();
+    ctx.strokeStyle = pad.color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = pad.color;
+    ctx.font = "bold 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pad.label, pad.x, pad.y + pad.r + 15);
+  }
+  ctx.restore();
+}
+
 function getSafeRenderRoom(rawRoom?: RoomDefinition | null): RoomDefinition {
   if (!rawRoom) return DEV_SANDBOX_ROOMS.dev_sandbox;
   if (
@@ -2983,15 +3135,18 @@ function renderWorldAndLightingViewport(
     player.maxHp > 0 ? Math.max(0, Math.min(1, player.hp / player.maxHp)) : 1;
 
   const battery = player.flashlightBattery ?? 100;
+  const isPlayerDeadOrDying = Boolean(player.isDying || player.hp <= 0);
   const fState: FlashlightOperationalState =
-    player.flashlightState ??
-    (!player.flashlightOn
+    isPlayerDeadOrDying && !state.defeatState?.detachedFlashlight?.active
       ? 'OFF'
-      : battery <= 0
-        ? 'EMERGENCY_RED'
-        : battery <= 35
-          ? 'LOW_FLICKER'
-          : 'HIGH_OUTPUT');
+      : (player.flashlightState ??
+        (!player.flashlightOn
+          ? 'OFF'
+          : battery <= 0
+            ? 'EMERGENCY_RED'
+            : battery <= 35
+              ? 'LOW_FLICKER'
+              : 'HIGH_OUTPUT'));
   const fIntensity = player.flashlightIntensity ?? 1.0;
   const lensCracked = Boolean(player.flashlightLensCracked);
   const tierOptics = getTacticalLoadoutTier(
@@ -3094,7 +3249,7 @@ function renderWorldAndLightingViewport(
     stabilizedFacingRight,
   );
   const vanceOptics: VanceMuzzleAndShoulderWorld | null =
-    !isElenaOperative && !isDev87
+    !isDev87
       ? resolveVanceMuzzleAndShoulderWorld(
           player.x,
           player.y,
@@ -3105,11 +3260,15 @@ function renderWorldAndLightingViewport(
           timeSec,
           {
             operativeId: player.operativeId,
+            isDying: Boolean(player.isDying || player.hp <= 0),
+            hp: player.hp,
             isStealthActive: Boolean(player.isStealthActive),
             isSprinting: Boolean(player.isSprinting),
             recoilTimer: player.recoilTimer ?? 0,
             isReloading: player.reloadTimer > 0,
             isFocusing: Boolean(player.isFocusing),
+            bioScannerActive: Boolean(player.bioScannerActive),
+            flashlightOn: player.flashlightOn,
           },
         )
       : null;
@@ -4037,6 +4196,14 @@ function renderWorldAndLightingViewport(
           activatedRelays: safeActivatedRelays,
           sector87Unlocked: state.sector87Unlocked,
         });
+      } else if (room.id === 'training_range') {
+        drawTrainingRangeFloorOverlay(
+          ctx,
+          timeSec,
+          player.x,
+          player.y,
+          state.trainingStepIndex ?? 0,
+        );
       }
     }
   }
@@ -4113,6 +4280,14 @@ function renderWorldAndLightingViewport(
         activatedRelays: safeActivatedRelays,
         sector87Unlocked: state.sector87Unlocked,
       });
+    } else if (room.id === 'training_range') {
+      drawTrainingRangeFloorOverlay(
+        ctx,
+        timeSec,
+        player.x,
+        player.y,
+        state.trainingStepIndex ?? 0,
+      );
     }
   }
 
@@ -6657,16 +6832,18 @@ function renderWorldAndLightingViewport(
     const item = ACTIVE_SORT_SLICE[sIdx];
     if (item.kind === 'obstacle') {
       const obs = activeObstacles[item.index];
-      drawExtrudedObstacle25D(
-        ctx,
-        obs,
-        item.index,
-        room,
-        vpX,
-        vpY,
-        lightQuery,
-        obsFlags,
-      );
+      if (!drawZone1fPilotLandmarkProp(ctx, obs, room.id, assets)) {
+        drawExtrudedObstacle25D(
+          ctx,
+          obs,
+          item.index,
+          room,
+          vpX,
+          vpY,
+          lightQuery,
+          obsFlags,
+        );
+      }
     } else if (item.kind === 'crate') {
       const c = crates[item.index];
       const inBeam =
@@ -7520,12 +7697,44 @@ function renderWorldAndLightingViewport(
               (Math.cos(defeat.hitAngle) >= 0 ? 0.24 : -0.24)
             : 0;
         const hideShoulderLight = Boolean(defeat?.detachedFlashlight?.active);
+        if (
+          !isDev87 &&
+          (player.isDying || player.hp <= 0) &&
+          player.equippedWeapon !== 'unarmed'
+        ) {
+          drawDroppedWeaponOnDeath(ctx, {
+            x: player.x,
+            y: player.y,
+            facingRight: stabilizedFacingRight,
+            operativeId: player.operativeId,
+            equippedWeapon: player.equippedWeapon,
+            deathElapsedSec: defeat?.timerSec ?? player.dyingTimer ?? 0,
+            assets,
+          });
+        }
         ctx.save();
         if (collapseRot !== 0) {
           ctx.translate(player.x, player.y);
           ctx.rotate(collapseRot);
           ctx.translate(-player.x, -player.y);
         }
+        const vancePilotActiveNow =
+          !isDev87 &&
+          canUseVance8DirPilot({
+            operativeId: player.operativeId,
+            equippedWeapon:
+              defeat && defeat.timerSec >= 0.8
+                ? 'unarmed'
+                : player.equippedWeapon,
+            isDying: Boolean(player.isDying || player.hp <= 0),
+            hp: player.hp,
+            isStealthActive: Boolean(player.isStealthActive),
+            isReloading: player.reloadTimer > 0,
+            hurtTimer: player.damageFlashTimer,
+            knifeSlashTimer: player.knifeSlashTimer,
+            playerAction: player.playerAction,
+            assets,
+          });
         let drewSprintRun = false;
         const prebakedSprintSheetReady =
           player.operativeId === 'elena'
@@ -7534,6 +7743,7 @@ function renderWorldAndLightingViewport(
             : isVancePrebakedSheetReady('vance_traversal_sheet', assets) ||
               isVancePrebakedSheetReady('vance_pistol_sheet', assets);
         if (
+          !vancePilotActiveNow &&
           !prebakedSprintSheetReady &&
           !defeat &&
           !player.isDying &&
@@ -7645,16 +7855,19 @@ function renderWorldAndLightingViewport(
                 player.knifeSlashTimer <= 0 &&
                 player.recoilTimer <= 0 &&
                 player.muzzleFlashTimer <= 0));
-          const idleBreathScaleY = isStationaryIdle
-            ? 1 + Math.sin(timeSec * 2.4) * 0.012
-            : 1;
+          const idleBreathScaleY =
+            !vancePilotActiveNow && isStationaryIdle
+              ? 1 + Math.sin(timeSec * 2.4) * 0.012
+              : 1;
           const applyAimPitchTilt =
+            !vancePilotActiveNow &&
             !defeat &&
             !player.isDying &&
             player.hp > 0 &&
             Math.abs(aimPitchPose.screenTiltRad) > 0.001;
-          const stabilizedAngle =
-            Math.abs(Math.cos(centerAimAngle)) > 0.22
+          const stabilizedAngle = vancePilotActiveNow
+            ? coneBeamAngle
+            : Math.abs(Math.cos(centerAimAngle)) > 0.22
               ? centerAimAngle
               : stabilizedFacingRight
                 ? 0.24
@@ -7712,6 +7925,7 @@ function renderWorldAndLightingViewport(
             vanceImg: assets['agent_vance'],
             assets,
             inBeam: !hideShoulderLight && fState !== 'OFF',
+            bioScannerActive: Boolean(player.bioScannerActive),
             damageFlashTimer: player.damageFlashTimer,
             isStealthActive: Boolean(player.isStealthActive),
             isDying: Boolean(player.isDying || player.hp <= 0),
@@ -8397,10 +8611,12 @@ function renderWorldAndLightingViewport(
     if (p.kind === 'shell') {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.spin ?? (p.life * 22 + i));
-      ctx.fillStyle = '#F59E0B';
-      ctx.fillRect(-2.6, -1.2, 5.2, 2.4);
-      ctx.fillStyle = '#FFF3B0';
-      ctx.fillRect(-2.2, -0.9, 3.6, 0.9);
+      if (!drawPilotShellSprite(ctx, assets['weapons_atlas'] ?? assets['weapons_fx_pilot_atlas'])) {
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(-2.6, -1.2, 5.2, 2.4);
+        ctx.fillStyle = '#FFF3B0';
+        ctx.fillRect(-2.2, -0.9, 3.6, 0.9);
+      }
     } else if (p.kind === 'shell_red') {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.spin ?? (p.life * 19 + i));
@@ -8750,11 +8966,7 @@ function renderWorldAndLightingViewport(
       ) {
         lCtx.save();
         lCtx.beginPath();
-        if (vanceOptics && !isDetachedFlashlight) {
-          lCtx.moveTo(effectiveConeOriginX, effectiveConeOriginY);
-        } else {
-          lCtx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
-        }
+        lCtx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
         for (let i = 1; i < conePointCount; i++) {
           lLineSafe(lCtx, conePoints[i].x, conePoints[i].y + sprintLightBobY);
         }
@@ -9267,11 +9479,7 @@ function renderWorldAndLightingViewport(
     ) {
       ctx.save();
       ctx.beginPath();
-      if (vanceOptics && !isDetachedFlashlight) {
-        ctx.moveTo(effectiveConeOriginX, effectiveConeOriginY);
-      } else {
-        ctx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
-      }
+      ctx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
       for (let i = 1; i < conePointCount; i++) {
         lLineSafe(ctx, conePoints[i].x, conePoints[i].y + sprintLightBobY);
       }
@@ -9345,6 +9553,68 @@ function renderWorldAndLightingViewport(
         }
       }
       ctx.restore();
+      if (
+        !isDev87 &&
+        canUseVance8DirPilot({
+          operativeId: player.operativeId,
+          equippedWeapon:
+            defeat && defeat.timerSec >= 0.8
+              ? 'unarmed'
+              : player.equippedWeapon,
+          isDying: Boolean(player.isDying || player.hp <= 0),
+          hp: player.hp,
+          isStealthActive: Boolean(player.isStealthActive),
+          isReloading: player.reloadTimer > 0,
+          hurtTimer: player.damageFlashTimer,
+          knifeSlashTimer: player.knifeSlashTimer,
+          playerAction: player.playerAction,
+          assets,
+        }) &&
+        computeVancePilotOpticsWorld(player.x, player.y, coneBeamAngle, {
+          operativeId: player.operativeId,
+          equippedWeapon: player.equippedWeapon,
+          bioScannerActive: Boolean(player.bioScannerActive),
+          flashlightOn: player.flashlightOn,
+          moveSpeedRatio: player.moveSpeedRatio,
+          isSprinting: Boolean(player.isSprinting),
+          playerAction: player.playerAction,
+          isFocusing: Boolean(player.isFocusing),
+          isDying: Boolean(defeat?.active),
+          deathElapsedSec: defeat?.timerSec,
+          hp: player.hp,
+          maxHp: player.maxHp,
+          isStealthActive: Boolean(player.isStealthActive),
+          recoilTimer: player.recoilTimer ?? 0,
+          muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
+          animTime: timeSec,
+        }).zLayer === 'back'
+      ) {
+        drawVancePilotBodyOnly(ctx, {
+          operativeId: player.operativeId,
+          equippedWeapon:
+            defeat && defeat.timerSec >= 0.8
+              ? 'unarmed'
+              : player.equippedWeapon,
+          x: player.x,
+          y: player.y,
+          aimAngle: coneBeamAngle,
+          moveSpeedRatio: player.moveSpeedRatio,
+          isSprinting: Boolean(player.isSprinting),
+          playerAction: player.playerAction,
+          isFocusing: Boolean(player.isFocusing),
+          isDying: Boolean(defeat?.active),
+          deathElapsedSec: defeat?.timerSec,
+          hp: player.hp,
+          maxHp: player.maxHp,
+          isStealthActive: Boolean(player.isStealthActive),
+          recoilTimer: player.recoilTimer ?? 0,
+          muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
+          knifeSlashTimer: player.knifeSlashTimer,
+          knifeSlashDurationSec: player.knifeSlashDurationSec,
+          animTime: timeSec,
+          assets,
+        });
+      }
     }
   } else if (!isDev87 && fState === 'OFF' && player.passiveNightVision) {
     if (
@@ -10731,7 +11001,7 @@ export function renderSector09Scene(
     operativeDeadzoneFacing[player.operativeId === 'elena' ? 'elena' : 'vance'] ??
     Math.cos(sceneConeBeamAngle) >= 0;
   const vanceOpticsScene: VanceMuzzleAndShoulderWorld | null =
-    player.operativeId === 'vance' && !isDev87Scene
+    !isDev87Scene
       ? resolveVanceMuzzleAndShoulderWorld(
           player.x,
           player.y,
@@ -10742,11 +11012,15 @@ export function renderSector09Scene(
           timeSec,
           {
             operativeId: player.operativeId,
+            isDying: Boolean(player.isDying || player.hp <= 0),
+            hp: player.hp,
             isStealthActive: Boolean(player.isStealthActive),
             isSprinting: Boolean(player.isSprinting),
             recoilTimer: player.recoilTimer ?? 0,
             isReloading: player.reloadTimer > 0,
             isFocusing: Boolean(player.isFocusing),
+            bioScannerActive: Boolean(player.bioScannerActive),
+            flashlightOn: player.flashlightOn,
           },
         )
       : null;
@@ -10764,6 +11038,7 @@ export function renderSector09Scene(
       vanceOpticsScene.laserActive &&
       hasFirearmDrawn &&
       !player.isDying &&
+      player.hp > 0 &&
       player.x > -100 &&
       player.reloadTimer <= 0 &&
       (player.isFocusing || aim.showReticle),
@@ -10893,6 +11168,65 @@ export function renderSector09Scene(
         ctx.fill();
         ctx.restore();
       }
+    }
+    if (
+      canUseVance8DirPilot({
+        operativeId: player.operativeId,
+        equippedWeapon: player.equippedWeapon,
+        isDying: Boolean(player.isDying || player.hp <= 0),
+        hp: player.hp,
+        isStealthActive: Boolean(player.isStealthActive),
+        isReloading: player.reloadTimer > 0,
+        hurtTimer: player.damageFlashTimer,
+        knifeSlashTimer: player.knifeSlashTimer,
+        playerAction: player.playerAction,
+        assets: state.assets,
+      }) &&
+      computeVancePilotOpticsWorld(player.x, player.y, sceneConeBeamAngle, {
+        operativeId: player.operativeId,
+        equippedWeapon: player.equippedWeapon,
+        bioScannerActive: Boolean(player.bioScannerActive),
+        flashlightOn: player.flashlightOn,
+        moveSpeedRatio: player.moveSpeedRatio,
+        isSprinting: Boolean(player.isSprinting),
+        playerAction: player.playerAction,
+        isFocusing: Boolean(player.isFocusing),
+        isDying: Boolean(defeat?.active),
+        deathElapsedSec: defeat?.timerSec,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        isStealthActive: Boolean(player.isStealthActive),
+        recoilTimer: player.recoilTimer ?? 0,
+        muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
+        animTime: timeSec,
+      }).zLayer === 'back'
+    ) {
+      ctx.save();
+      ctx.scale(zoom, zoom);
+      ctx.translate(-camX, -camY);
+      drawVancePilotBodyOnly(ctx, {
+        operativeId: player.operativeId,
+        equippedWeapon: player.equippedWeapon,
+        x: player.x,
+        y: player.y,
+        aimAngle: sceneConeBeamAngle,
+        moveSpeedRatio: player.moveSpeedRatio,
+        isSprinting: Boolean(player.isSprinting),
+        playerAction: player.playerAction,
+        isFocusing: Boolean(player.isFocusing),
+        isDying: Boolean(defeat?.active),
+        deathElapsedSec: defeat?.timerSec,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        isStealthActive: Boolean(player.isStealthActive),
+        recoilTimer: player.recoilTimer ?? 0,
+        muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
+        knifeSlashTimer: player.knifeSlashTimer,
+        knifeSlashDurationSec: player.knifeSlashDurationSec,
+        animTime: timeSec,
+        assets: state.assets,
+      });
+      ctx.restore();
     }
   } else if (
     !isDev87Scene &&
@@ -11201,20 +11535,48 @@ export function renderSector09Scene(
       ctx.stroke();
     }
 
-    ctx.font = "600 11px 'Inter', 'Share Tech Mono', sans-serif";
+    ctx.font = "600 14px 'Inter', 'Share Tech Mono', sans-serif";
     const textW = measureCachedTextWidth(ctx, actionText);
-    const keycapW = hasE ? 22 : 0;
-    const padX = 9;
+    const keycapW = hasE ? 24 : 0;
+    const padX = 10;
     const gap = hasE ? 7 : 0;
-    const pillW = Math.min(canvasWidth - 24, padX * 2 + keycapW + gap + textW);
-    const pillH = 24;
-    const bx = clamp(tx - pillW / 2, 12, canvasWidth - pillW - 12);
-    const by = clamp(ty - 38 + bob, 14, canvasHeight - pillH - 14);
+    const pillW = Math.min(canvasWidth - 32, padX * 2 + keycapW + gap + textW);
+    const pillH = 30;
+    const topBarSafeY = 92; // Stay clear below y=0..76 YouTube native top bar
+    const maxPromptY = Math.max(topBarSafeY, canvasHeight - pillH - 340); // Stay strictly above mobile/desktop bottom Weapon Card (>=639) & utility belt (>=733)
+    const bx = clamp(tx - pillW / 2, 16, canvasWidth - pillW - 16);
+    let by = clamp(ty - 42 + bob, topBarSafeY, maxPromptY);
+    // Keep world prompts clear of Top-Right HUD (MENU / SAFE ROOM / FPS / Radar at x >= width - 300, y < 244)
+    if (bx + pillW > canvasWidth - 300 && by < 244) {
+      by = Math.min(maxPromptY, 244);
+    }
+    // Keep world prompts clear of Top-Left HUD (Clock / Status at x <= 250, y < 190)
+    if (bx < 250 && by < 190) {
+      by = Math.min(maxPromptY, 190);
+    }
+    // Avoid covering the player's head, torso, or held weapon (scaled by camera zoom)
+    const px = (player.x - camX) * zoom;
+    const py = (player.y - camY) * zoom;
+    const pLeft = px - 44 * zoom;
+    const pRight = px + 44 * zoom;
+    const pTop = py - 108 * zoom;
+    const pBottom = py + 12 * zoom;
+    if (bx < pRight && bx + pillW > pLeft && by < pBottom && by + pillH > pTop) {
+      const aboveY = pTop - pillH - 14;
+      const belowY = pBottom + 10;
+      if (aboveY >= topBarSafeY && !(bx + pillW > canvasWidth - 300 && aboveY < 244) && !(bx < 250 && aboveY < 190)) {
+        by = aboveY;
+      } else if (belowY <= maxPromptY) {
+        by = belowY;
+      } else {
+        by = Math.max(topBarSafeY, aboveY);
+      }
+    }
 
     // Frosted slate pill container
-    ctx.fillStyle = 'rgba(10, 14, 18, 0.84)';
-    ctx.strokeStyle = 'rgba(46, 196, 182, 0.68)';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(10, 14, 18, 0.88)';
+    ctx.strokeStyle = 'rgba(46, 196, 182, 0.78)';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.roundRect(bx, by, pillW, pillH, 6);
     ctx.fill();
@@ -11222,23 +11584,23 @@ export function renderSector09Scene(
 
     if (hasE) {
       // Crisp [E] keycap badge
-      ctx.fillStyle = 'rgba(46, 196, 182, 0.2)';
-      ctx.strokeStyle = 'rgba(46, 196, 182, 0.9)';
+      ctx.fillStyle = 'rgba(46, 196, 182, 0.22)';
+      ctx.strokeStyle = 'rgba(46, 196, 182, 0.92)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(bx + 6, by + 4, 18, 16, 3);
+      ctx.roundRect(bx + 7, by + 5, 22, 20, 4);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#2EC4B6';
-      ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+      ctx.font = "700 14px 'JetBrains Mono', monospace";
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('E', bx + 15, by + pillH / 2 + 0.5);
+      ctx.fillText('E', bx + 18, by + pillH / 2 + 0.5);
     }
 
     ctx.fillStyle = '#E2E8F0';
-    ctx.font = "600 11px 'Inter', 'Share Tech Mono', sans-serif";
+    ctx.font = "600 14px 'Inter', 'Share Tech Mono', sans-serif";
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(actionText, bx + padX + keycapW + gap - 1, by + pillH / 2 + 0.5, pillW - padX * 2 - keycapW - gap);
