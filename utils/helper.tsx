@@ -3984,6 +3984,11 @@ export function useAssets(manifest: Record<string, string>) {
         runNextWorkerItem();
       };
 
+      if (!url || typeof url !== 'string') {
+        settle(null);
+        return;
+      }
+
       stallTimerId = window.setTimeout(() => {
         if (cancelled || settled) return;
         console.debug(`[AssetPreloader] Asset timed out: ${id} at ${url}`);

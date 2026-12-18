@@ -33,7 +33,7 @@ function isLayeredFacilityRoom(room: RoomDefinition): boolean {
 export function drawZone1fPilotFloor(
   ctx: CanvasRenderingContext2D,
   room: RoomDefinition,
-  assets: Record<string, HTMLImageElement | null>,
+  assets: Record<string, HTMLImageElement | null | undefined>,
 ): boolean {
   if (!isLayeredFacilityRoom(room)) return false;
 
@@ -274,7 +274,7 @@ export function drawZone1fPilotLandmarkProp(
   ctx: CanvasRenderingContext2D,
   obs: RoomObstacle,
   roomId: string,
-  assets: Record<string, HTMLImageElement | null>,
+  assets: Record<string, HTMLImageElement | null | undefined>,
 ): boolean {
   const entry = resolvePropAtlasEntry(obs.id, roomId);
   if (!entry) return false;

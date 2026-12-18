@@ -1022,27 +1022,6 @@ export const ASSET_URLS = {
   floor_b2_bio_reactor_bg: 'assets/images/floor_b2_bio_reactor_bg.png',
   safe_room_sanctuary_bg: 'assets/images/safe_room_sanctuary_bg.png',
 
-  // 4:3 Pre-Rendered Extraction Wave Backgrounds (1200x896)
-  ext_bg_wave1_atrium: 'assets/images/ext_bg_wave1_atrium.png',
-  ext_bg_wave2_flooded: 'assets/images/ext_bg_wave2_flooded.png',
-  ext_bg_wave3_reactor: 'assets/images/ext_bg_wave3_reactor.png',
-
-  // Phase 1 Individual World Props & Floor Decals
-  prop_fuel_drum: './assets/images/prop_fuel_drum.png',
-  prop_shock_conduit: './assets/images/prop_shock_conduit.png',
-  prop_cryo_canister: './assets/images/prop_cryo_canister.png',
-  prop_security_relay: './assets/images/prop_security_relay.png',
-  prop_time_pylon: './assets/images/prop_time_pylon.png',
-  prop_drop_pod: './assets/images/prop_drop_pod.png',
-  prop_extraction_flare: './assets/images/prop_extraction_flare.png',
-  prop_steel_pillar_heavy: './assets/images/prop_steel_pillar_heavy.png',
-  prop_cryo_reactor_core: './assets/images/prop_cryo_reactor_core.png',
-  prop_medical_gurney: './assets/images/prop_medical_gurney.png',
-  prop_facility_desk: './assets/images/prop_facility_desk.png',
-  prop_server_workbench: './assets/images/prop_server_workbench.png',
-  decal_acid_bio_pool: './assets/images/decal_acid_bio_pool.png',
-  decal_scorch_splatter: './assets/images/decal_scorch_splatter.png',
-
   // 1b. Marcus Vance Reference-Locked Pre-Baked Weapon-Stance Sheets
   vance_traversal_sheet: 'assets/images/vance_traversal_sheet.png',
   vance_knife_sheet: 'assets/images/vance_knife_sheet.png',

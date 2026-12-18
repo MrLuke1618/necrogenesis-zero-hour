@@ -1287,7 +1287,7 @@ export function drawDroppedWeaponOnDeath(
     operativeId?: OperativeId | string;
     equippedWeapon?: AtlasWeaponOrPropId | string;
     deathElapsedSec: number;
-    assets?: Record<string, HTMLImageElement | undefined>;
+    assets?: Record<string, HTMLImageElement | null | undefined>;
   },
 ): boolean {
   const wepAtlas = opts.assets?.weapons_atlas;

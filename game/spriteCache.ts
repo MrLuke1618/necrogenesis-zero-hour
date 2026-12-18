@@ -66,6 +66,8 @@ export interface ResolveOperativeOpticsOpts {
   isFocusing?: boolean;
   bioScannerActive?: boolean;
   flashlightOn?: boolean;
+  isDying?: boolean;
+  hp?: number;
 }
 
 export interface VanceMuzzleAndShoulderWorld {
@@ -1513,6 +1515,10 @@ export function preloadOperativeRunSheets(
     }
     preloadInFlight.add(opId);
     const url = ASSET_URLS[sheetKey];
+    if (!url) {
+      preloadInFlight.delete(opId);
+      continue;
+    }
     const img = new Image();
     const useCors = isCrossOriginUrl(url);
     let retriedWithoutCors = !useCors;

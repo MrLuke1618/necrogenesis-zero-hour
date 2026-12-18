@@ -192,6 +192,7 @@ function loadCharacterImageUrl(
   url: string,
 ): Promise<HTMLImageElement | null> {
   const existing = CHARACTER_ASSET_CACHE.get(url);
+  if (!url || typeof url !== 'string') return Promise.resolve(null);
   if (isReadyImg(existing)) return Promise.resolve(existing);
 
   const inflight = CHARACTER_ASSET_PROMISES.get(url);
@@ -239,11 +240,13 @@ export function getCachedCharacterAsset(
   urlOrKey: string,
   externalAssets?: Record<string, HTMLImageElement | null>,
 ): HTMLImageElement | null {
+  if (!urlOrKey || typeof urlOrKey !== 'string') return null;
   absorbExternalAssets(externalAssets);
   const resolvedUrl =
     urlOrKey in ASSET_URLS
       ? ASSET_URLS[urlOrKey as keyof typeof ASSET_URLS]
       : urlOrKey;
+  if (!resolvedUrl) return null;
 
   const cached = CHARACTER_ASSET_CACHE.get(resolvedUrl);
   if (isReadyImg(cached)) {

@@ -1790,6 +1790,8 @@ export function ensureGameAssetsLoaded(
     const existing = GLOBAL_SPRITE_IMG_CACHE[key];
     if (existing && existing.complete && existing.naturalWidth > 0) continue;
     if (!(key in GLOBAL_SPRITE_IMG_CACHE)) {
+      const url = ASSET_URLS[key];
+      if (!url) continue;
       GLOBAL_SPRITE_IMG_CACHE[key] = null;
       const img = new Image();
       img.crossOrigin = 'anonymous';
