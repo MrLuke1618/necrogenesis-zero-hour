@@ -1043,98 +1043,17 @@ export const ASSET_URLS = {
   decal_acid_bio_pool: './assets/images/decal_acid_bio_pool.png',
   decal_scorch_splatter: './assets/images/decal_scorch_splatter.png',
 
-  // 1. Agent Vance Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  vance_idle: 'assets/images/new_asset_1795440935241_idle.png',
-  vance_walk: 'assets/images/new_asset_1795440935241_walk.png',
-  vance_run: 'assets/images/new_asset_1795440935241_run.png',
-  vance_attack: 'assets/images/new_asset_1795440935241_attack.png',
-  vance_hurt: 'assets/images/new_asset_1795440935241_hurt.png',
-  vance_death: 'assets/images/new_asset_1795440935241_death.png',
-
   // 1b. Marcus Vance Reference-Locked Pre-Baked Weapon-Stance Sheets
   vance_traversal_sheet: 'assets/images/vance_traversal_sheet.png',
   vance_knife_sheet: 'assets/images/vance_knife_sheet.png',
   vance_pistol_sheet: 'assets/images/vance_pistol_sheet.png',
   vance_heavy_sheet: 'assets/images/vance_heavy_sheet.png',
 
-  // 2. Dr. Elena Rostova Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  elena_idle: 'assets/images/new_asset_1795441919968_idle.png',
-  elena_walk: 'assets/images/new_asset_1795441919968_walk.png',
-  elena_run: 'assets/images/new_asset_1795441919968_run.png',
-  elena_attack: 'assets/images/new_asset_1795441919968_attack.png',
-  elena_hurt: 'assets/images/new_asset_1795441919968_hurt.png',
-  elena_death: 'assets/images/new_asset_1795441919968_death.png',
-
   // 2b. Dr. Elena Rostova Reference-Locked Pre-Baked Weapon-Stance Sheets
   elena_traversal_sheet: 'assets/images/elena_traversal_sheet.png',
   elena_baton_sheet: 'assets/images/elena_baton_sheet.png',
   elena_pistol_sheet: 'assets/images/elena_pistol_sheet.png',
   elena_heavy_sheet: 'assets/images/elena_heavy_sheet.png',
-
-  // 3. Bio-Husk Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  husk_idle: 'assets/images/new_asset_1795442410360_idle.png',
-  husk_walk: 'assets/images/new_asset_1795442410360_walk.png',
-  husk_run: 'assets/images/new_asset_1795442410360_run.png',
-  husk_attack: 'assets/images/new_asset_1795442410360_attack.png',
-  husk_hurt: 'assets/images/new_asset_1795442410360_hurt.png',
-  husk_death: 'assets/images/new_asset_1795442410360_death.png',
-
-  // 4. Blind Crawler Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  crawler_idle: 'assets/images/new_asset_1795444102721_idle.png',
-  crawler_walk: 'assets/images/new_asset_1795444102721_walk.png',
-  crawler_human_crawl: 'assets/images/new_asset_1795444102721_human_crawl.png',
-  crawler_run: 'assets/images/new_asset_1795444102721_run.png',
-  crawler_attack: 'assets/images/new_asset_1795444102721_attack.png',
-  crawler_hurt: 'assets/images/new_asset_1795444102721_hurt.png',
-  crawler_death: 'assets/images/new_asset_1795444102721_death.png',
-
-  // 5. Acid Spitter Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  spitter_idle: 'assets/images/acid_spitter_enemy_sheet_idle.png',
-  spitter_walk: 'assets/images/acid_spitter_enemy_sheet_walk.png',
-  spitter_run: 'assets/images/acid_spitter_enemy_sheet_run.png',
-  spitter_attack: 'assets/images/acid_spitter_enemy_sheet_attack.png',
-  spitter_hurt: 'assets/images/acid_spitter_enemy_sheet_hurt.png',
-  spitter_death: 'assets/images/acid_spitter_enemy_sheet_death.png',
-
-  // 6. Armored Riot-Husk Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  riot_idle: 'assets/images/riot_husk_enemy_sheet_idle.png',
-  riot_walk: 'assets/images/riot_husk_enemy_sheet_walk.png',
-  riot_run: 'assets/images/riot_husk_enemy_sheet_run.png',
-  riot_attack: 'assets/images/riot_husk_enemy_sheet_attack.png',
-  riot_hurt: 'assets/images/riot_husk_enemy_sheet_hurt.png',
-  riot_death: 'assets/images/riot_husk_enemy_sheet_death.png',
-
-  // 7. Bio-Warden Stalker Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  warden_idle: 'assets/images/bio_warden_stalker_sheet_idle.png',
-  warden_walk: 'assets/images/bio_warden_stalker_sheet_walk.png',
-  warden_run: 'assets/images/bio_warden_stalker_sheet_run.png',
-  warden_attack: 'assets/images/bio_warden_stalker_sheet_attack.png',
-  warden_hurt: 'assets/images/bio_warden_stalker_sheet_hurt.png',
-  warden_death: 'assets/images/bio_warden_stalker_sheet_death.png',
-
-  // 8. Boss 1: Subject-04 Goliath Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  boss1_idle: 'assets/images/boss1_goliath_sheet_idle.png',
-  boss1_walk: 'assets/images/boss1_goliath_sheet_walk.png',
-  boss1_run: 'assets/images/boss1_goliath_sheet_run.png',
-  boss1_attack: 'assets/images/boss1_goliath_sheet_attack.png',
-  boss1_hurt: 'assets/images/boss1_goliath_sheet_hurt.png',
-  boss1_death: 'assets/images/boss1_goliath_sheet_death.png',
-
-  // 9. Boss 2: Botanical Hydra Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  boss2_idle: 'assets/images/boss2_botanical_hydra_sheet_idle.png',
-  boss2_walk: 'assets/images/boss2_botanical_hydra_sheet_walk.png',
-  boss2_run: 'assets/images/boss2_botanical_hydra_sheet_run.png',
-  boss2_attack: 'assets/images/boss2_botanical_hydra_sheet_attack.png',
-  boss2_hurt: 'assets/images/boss2_botanical_hydra_sheet_hurt.png',
-  boss2_death: 'assets/images/boss2_botanical_hydra_sheet_death.png',
-
-  // 10. Boss 3: Apex Bio-Warden Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  boss3_idle: 'assets/images/boss3_apex_warden_idle.png',
-  boss3_walk: 'assets/images/boss3_apex_warden_walk.png',
-  boss3_run: 'assets/images/boss3_apex_warden_run.png',
-  boss3_attack: 'assets/images/boss3_apex_warden_attack.png',
-  boss3_hurt: 'assets/images/boss3_apex_warden_hurt.png',
-  boss3_death: 'assets/images/boss3_apex_warden_death.png',
 
   // Layered Zone Tiles & Prop Atlases (1F, B1, B2)
   zone_1f_base_tile: 'assets/images/zone_1f_base_tile.webp',

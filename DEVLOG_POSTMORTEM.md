@@ -184,3 +184,9 @@ Building *Necrogenesis: Zero Hour* across 40 interconnected rooms, two asymmetri
 - **Why It Happened:** Those systems were developed in the `9:16` YTPlayable branch after the `16:9` export.
 - **Human Architectural Fix:** Created `pre-ytplayable-backport` git checkpoint (`efffecd`), then ported all HD atlases, `weaponSockets.ts`, `enemyAtlases.ts`, `zone1fPilotLayers.ts`, `renderer.ts`, `CharacterSprites.tsx`, `ProceduralIcons.tsx`, `voiceDirector.ts`, `src/assets/characterSprites.ts`, `utils/helper.tsx`, and `App.tsx` `updateOperativeFacingTick` + `sameHemisphere` into `16:9` while leaving all `16:9` menus/modals/`1600×760` HUD untouched.
 - **Devlog Video Hook / B-Roll Note:** `1600×760` `TR-00` showing `256`-cell Nano Banana 2.1 Vance & Elena, `STEALTH` scale parity, `0.0°` cone/laser sync across all 14 sector boundaries, and `27/27` Flow AI item icons.
+
+### `[ERR-102]` Legacy `8192×512` Strip Cleanup (`34.65 MiB` Freed in `16:9`)
+- **Visual Symptom / What Broke:** After backporting the `256`-cell operative atlases and `enemyAtlases.ts` / `weaponSockets.ts`, 76 legacy `8192×512` PNG strips (`34.65 MiB`) remained in `16:9` `assets/images/` and `constants.ts`.
+- **Why It Happened:** Legacy strips were intentionally held as a rollback safety net until Stage B and `[I]` Tactical Rig were confirmed inside Google Playgrounds.
+- **Human Architectural Fix:** Audited `src/`, `game/`, `components/`, `utils/`, and `App.tsx` for direct `ASSET_URLS.*` strip usage (`0` direct references), pruned all 76 `8192×512` PNGs (`34.65 MiB`), removed their 61 `ASSET_URLS` keys from `constants.ts`, and verified post-prune bundle compilation (`192` modules).
+- **Devlog Video Hook / B-Roll Note:** Dropping `34.65 MiB` of legacy `8192×512` PNG bloat while upgrading the `16:9` build to `256`-cell HD atlases.
