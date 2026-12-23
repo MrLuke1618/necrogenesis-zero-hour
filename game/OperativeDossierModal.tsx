@@ -1118,7 +1118,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     gameAudio.playConfirmSelect();
                     onContinueSavedRun();
                   }}
-                  className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border-l-4 border-l-emerald-400 border border-emerald-400/60 backdrop-blur-md bg-[#07111C]/55 hover:bg-[#0D1E2E]/70 hover:border-emerald-300 hover:shadow-[0_0_24px_rgba(52,211,153,0.2)] px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-white text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                  className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border-l-4 border-l-emerald-400 border border-emerald-400/60 bg-[#07111C]/82 hover:bg-[#0D1E2E]/90 hover:border-emerald-300 hover:shadow-[0_0_24px_rgba(52,211,153,0.2)] px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-white text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400">
                   <span className="flex items-center gap-3 min-w-0">
                     <Play
                       size={16}
@@ -1142,7 +1142,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     gameAudio.playConfirmSelect();
                     setStage('BRIEFING');
                   }}
-                  className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border border-cyan-500/50 backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 hover:border-cyan-400 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-100 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                  className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border border-cyan-500/50 bg-[#070E17]/78 hover:bg-[#0D1825]/88 hover:border-cyan-400 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-100 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                   <span className="flex items-center gap-3 min-w-0">
                     <Play
                       size={16}
@@ -1166,7 +1166,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   gameAudio.playConfirmSelect();
                   setStage('BRIEFING');
                 }}
-                className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border-l-4 border-l-cyan-400 border border-cyan-500/55 backdrop-blur-md bg-[#07111C]/55 hover:bg-[#0D1E2E]/70 hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.2)] px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-white text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border-l-4 border-l-cyan-400 border border-cyan-500/55 bg-[#07111C]/82 hover:bg-[#0D1E2E]/90 hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.2)] px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-white text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <span className="flex items-center gap-3 min-w-0">
                   <Play
                     size={16}
@@ -1189,7 +1189,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   gameAudio.playConfirmSelect();
                   onStartTraining();
                 }}
-                className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 border border-cyan-500/40 hover:border-cyan-400 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-100 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded bg-[#070E17]/78 hover:bg-[#0D1825]/88 border border-cyan-500/40 hover:border-cyan-400 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-100 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <span className="flex items-center gap-3 min-w-0">
                   <Crosshair size={16} className="text-cyan-400 shrink-0" />
                   <span style={{fontFamily: FONT_DISPLAY}}>
@@ -1215,7 +1215,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   setShowArchivesModal(true);
                 }
               }}
-              className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 border border-slate-700/75 hover:border-slate-500 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-200 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+              className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded bg-[#070E17]/78 hover:bg-[#0D1825]/88 border border-slate-700/75 hover:border-slate-500 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-200 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <span className="flex items-center gap-3 min-w-0">
                 <BookOpen size={16} className="text-slate-300 shrink-0" />
                 <span style={{fontFamily: FONT_DISPLAY}}>
@@ -1237,7 +1237,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                 setSettingsInitialSlide(undefined);
                 setShowSettingsModal(true);
               }}
-              className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 border border-slate-700/75 hover:border-slate-500 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-200 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+              className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded bg-[#070E17]/78 hover:bg-[#0D1825]/88 border border-slate-700/75 hover:border-slate-500 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-200 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <span className="flex items-center gap-3 min-w-0">
                 <Settings size={16} className="text-slate-300 shrink-0" />
                 <span style={{fontFamily: FONT_DISPLAY}}>
@@ -1261,7 +1261,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               aria-label="YouTube @luke1618gamer"
               data-guide="Open the official @luke1618gamer YouTube channel in a new tab for devlogs and updates."
               onClick={() => gameAudio.playCrispClick()}
-              className="inline-flex items-center gap-2 min-h-[36px] px-3 rounded backdrop-blur-sm bg-[#070E17]/70 hover:bg-red-500/15 border border-red-500/40 hover:border-red-400 text-[12px] font-bold tracking-[0.1em] text-slate-200 hover:text-white transition-all focus:outline-none focus:ring-2 focus:ring-red-400">
+              className="inline-flex items-center gap-2 min-h-[36px] px-3 rounded bg-[#070E17]/82 hover:bg-red-500/15 border border-red-500/40 hover:border-red-400 text-[12px] font-bold tracking-[0.1em] text-slate-200 hover:text-white transition-all focus:outline-none focus:ring-2 focus:ring-red-400">
               <svg
                 width="16"
                 height="16"

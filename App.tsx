@@ -30658,27 +30658,29 @@ function NecrogenesisGame() {
         lastCancelRef.current = cancelPressed;
       }
 
-      stepperRef.current?.(time, (dt) => {
-        const clampedDt =
-          isGamePausedRef.current || isTabHiddenRef.current ? 0 : dt;
-        updateRef.current(clampedDt);
-        if (!isAudioEnginePausedRef.current && !isTabHiddenRef.current) {
-          if (soundboardPumpTimerRef.current !== null) {
-            soundboardPumpTimerRef.current -= dt;
-            if (soundboardPumpTimerRef.current <= 0) {
-              soundboardPumpTimerRef.current = null;
-              audioBank.playSfx('SFX_SHOTGUN_PUMP', {rateJitter: 0.03});
+      if (gameStateRef.current.status !== 'START') {
+        stepperRef.current?.(time, (dt) => {
+          const clampedDt =
+            isGamePausedRef.current || isTabHiddenRef.current ? 0 : dt;
+          updateRef.current(clampedDt);
+          if (!isAudioEnginePausedRef.current && !isTabHiddenRef.current) {
+            if (soundboardPumpTimerRef.current !== null) {
+              soundboardPumpTimerRef.current -= dt;
+              if (soundboardPumpTimerRef.current <= 0) {
+                soundboardPumpTimerRef.current = null;
+                audioBank.playSfx('SFX_SHOTGUN_PUMP', {rateJitter: 0.03});
+              }
+            }
+            if (
+              isDevDrawerOpenRef.current &&
+              gameStateRef.current.status === 'PLAYING' &&
+              !simRef.current.isDying
+            ) {
+              tickSandboxSoundboardMusicRef.current(dt);
             }
           }
-          if (
-            isDevDrawerOpenRef.current &&
-            gameStateRef.current.status === 'PLAYING' &&
-            !simRef.current.isDying
-          ) {
-            tickSandboxSoundboardMusicRef.current(dt);
-          }
-        }
-      });
+        });
+      }
 
       const skipWorldRender =
         isTabHiddenRef.current ||

@@ -137,7 +137,7 @@ export const TitleSonarCanvas: React.FC<TitleSonarCanvasProps> = ({
       const ctx = cvs?.getContext('2d');
       if (cvs && ctx) {
         const rect = cvs.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
         const cssW = Math.max(280, Math.floor(rect.width || 600));
         const cssH = Math.max(140, Math.floor(rect.height || 440));
         const targetW = Math.floor(cssW * dpr);
